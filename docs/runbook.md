@@ -59,6 +59,21 @@ For an alarm:
 
 These passive CloudFront error-rate alarms are not an independent uptime probe. A successful alarm state does not prove that every visitor path is available.
 
+## S3 origin analytics and daily reports
+
+The analytics pipeline is deployed and production-tested. The initial backfill created 51 object reports from 51 existing S3 access-log files; automatic S3 notification processing, a manual daily report, daily JSON storage, notification-marker storage, and confirmed SNS email delivery were verified. The first scheduled daily invocation at 08:00 Europe/Berlin has not yet been independently verified.
+
+For an analytics incident:
+
+1. Check the analyzer and daily Lambda CloudWatch log groups for aggregate-safe error information only; do not retrieve raw logs into the repository.
+2. Confirm newly delivered raw logs use the `s3-access/` prefix and that S3 notification invokes only `portfolio-log-analyzer`.
+3. Confirm derived reports appear under `analytics/objects/` and the daily report under `analytics/daily/`.
+4. If a daily JSON exists but no notification marker exists, investigate SNS delivery and allow the bounded retry path to republish the existing report. Do not create a marker manually.
+5. If a marker exists, do not manually republish solely because of a duplicate invocation. SNS delivery is not exactly once; record any confirmed duplicate notification.
+6. Investigate Lambda throttling together with the regional concurrency quota of 10. Both functions use the shared unreserved pool because AWS rejected daily-function reserved concurrency.
+
+The report measures S3 origin requests, not total website traffic or unique visitors. CloudFront cache hits are excluded, S3 log delivery is best effort, and reports are grouped by analytics processing date rather than necessarily by original request date.
+
 ## AWS WAF investigation
 
 Review AWS WAF sampled requests and CloudWatch metrics for the web ACL and its managed rule groups. Correlate timestamps with CloudFront 4xx metrics. Treat rule exclusions or overrides as reviewed security changes; do not disable a managed group simply to clear a short-term false positive.

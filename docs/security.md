@@ -34,6 +34,19 @@ The static frontend has no runtime API, authentication flow, analytics, or third
 
 Terraform uses a separate encrypted, versioned S3 backend with native S3 locking and production-account restrictions. State can contain sensitive infrastructure identifiers and must not be committed, copied into tickets, or exposed in logs. The backend bucket is pre-provisioned and intentionally outside this Terraform configuration.
 
+## Serverless analytics boundaries
+
+The deployed origin-analytics functions are separate from the browser application and use distinct least-privilege roles:
+
+- The analyzer reads only `s3-access/*` and writes only `analytics/objects/*` in the private logs bucket.
+- The daily reporter reads aggregate reports, lists only the narrowly scoped analytics object and notification-marker prefixes, writes only daily reports and markers, and publishes only to `portfolio-analytics-reports`.
+- The Scheduler role invokes only the daily reporter and trusts Scheduler only from the production account's default schedule group.
+- S3 can invoke only the analyzer from the designated logs bucket and account.
+
+Raw access-log records, IP addresses, request URIs, headers, cookies, credentials, requester identities, and source object paths are not written to analytics reports or application logs. Reports retain bounded operation, error, HTTP-status, and asset categories only.
+
+Daily report delivery is idempotency-aware but not exactly-once. A successful SNS publish is followed by a conditional notification marker write. If SNS accepts a message but marker persistence fails, a retry can send a duplicate notification. The account's regional Lambda concurrency quota is 10; the functions use the unreserved pool because AWS rejected daily-function reserved concurrency.
+
 ## Security change checklist
 
 Before approving a security-related change:
