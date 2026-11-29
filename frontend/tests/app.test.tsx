@@ -8,8 +8,24 @@ describe('portfolio app', () => {
     expect(screen.getByRole('heading', { name: /alex/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /selected projects/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /open mysql solutions repository/i })).toHaveAttribute('href', 'https://github.com/alexpavlyukovets/MySQL-Solutions');
-    expect(screen.getByText(/production aws architecture/i)).toBeInTheDocument();
-    expect(screen.getByText(/20 Terraform-managed resources/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /static delivery, implemented as a cloud-native stack/i })).toBeInTheDocument();
+    expect(screen.getByText(/43 Terraform-managed resources/i)).toBeInTheDocument();
+  });
+
+  it('presents the live AWS portfolio project with verified repository and release links', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /aws cloud & devops portfolio/i })).toBeInTheDocument();
+    expect(screen.getByText('Live / Production')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /open aws cloud & devops portfolio repository/i })).toHaveAttribute('href', 'https://github.com/alexpavlyukovets/alexpavlyukovets.github.io');
+    expect(screen.getByRole('link', { name: /release history/i })).toHaveAttribute('href', 'https://github.com/alexpavlyukovets/alexpavlyukovets.github.io/releases');
+  });
+
+  it('describes the serverless origin analytics architecture and its reporting boundary', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /event-driven s3 origin analytics/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/python 3.13 lambda/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/not total website requests or unique visitors/i)).toBeInTheDocument();
+    expect(screen.getByText(/16\/16 python unit tests/i)).toBeInTheDocument();
   });
 
   it('uses a dimensioned, descriptive profile image to prevent layout shift', () => {

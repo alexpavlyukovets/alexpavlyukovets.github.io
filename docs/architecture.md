@@ -54,7 +54,7 @@ The analytics pipeline is deployed and tested. S3 notifications invoke the analy
 
 - GitHub Actions uses GitHub OIDC and AWS STS to assume a least-privilege IAM role instead of storing long-lived AWS access keys.
 - S3 Block Public Access is enabled; CloudFront is the public delivery path.
-- CloudWatch alarms monitor CloudFront 4xx and 5xx error rates, with SNS email notifications.
+- CloudWatch alarms monitor CloudFront error rates. The 4xx alarm uses metric math: it notifies on a 30% or higher rate only when at least 10 requests occur in a 15-minute period; low-volume 4xx activity remains visible in CloudWatch without SNS noise. The existing 5xx alarm is unchanged.
 - Terraform manages 43 AWS resources, including encrypted and versioned S3 remote state with native S3 state locking. The most recent production plan reported no changes.
 - AWS WAF is associated with the CloudFront distribution; CloudFront uses managed security response headers.
 - GitHub Actions are SHA-pinned and Dependabot maintains npm and Actions updates.
@@ -69,7 +69,7 @@ The analytics pipeline is deployed and tested. S3 notifications invoke the analy
 | DNS and TLS | Route 53 hosted zone, A and AAAA aliases, ACM RSA-2048 certificate, and DNS validation record. |
 | Edge protection | AWS WAF web ACL with Amazon IP reputation, common rule set, and known bad inputs managed groups. |
 | Deployment identity | GitHub OIDC provider, AWS STS `AssumeRoleWithWebIdentity`, and a least-privilege IAM role. |
-| Observability | CloudWatch 4xx and 5xx error-rate alarms with SNS ALARM and OK notifications. |
+| Observability | CloudWatch 4xx metric-math and 5xx error-rate alarms, S3 Server Access Logging, two Python 3.13 Lambda functions, EventBridge Scheduler, bounded report storage, and dedicated SNS topics. The 4xx alarm has an ALARM action only; the unchanged 5xx alarm retains ALARM and OK actions. |
 | Origin analytics | S3 Server Access Logging, two Python 3.13 Lambda functions, EventBridge Scheduler, bounded report storage, and a dedicated SNS report topic. |
 | Cost plan | CloudFront Free Flat-Rate Plan subscription associated with the distribution, WAF ACL, and hosted zone. |
 

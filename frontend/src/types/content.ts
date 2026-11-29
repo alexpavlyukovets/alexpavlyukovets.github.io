@@ -10,7 +10,9 @@ export type Project = {
   problem: string;
   technologies: string[];
   repository: string;
-  status: 'Public repository' | 'In progress';
+  releaseHistory?: string;
+  featured?: boolean;
+  status: 'Public repository' | 'Live / Production';
 };
 
 export type DevelopmentItem = {

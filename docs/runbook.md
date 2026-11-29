@@ -46,13 +46,13 @@ The deployment workflow invalidates `/*` and waits for completion. If a verified
 
 | Alarm | Threshold | Evaluation | Missing data | Notifications |
 | --- | ---: | --- | --- | --- |
-| `4xxErrorRate` | `>= 20%` | Two five-minute periods | Non-breaching | SNS on ALARM and OK |
+| `4xxErrorRate` metric math | `>= 30%` only when Requests `>= 10` | One 15-minute period | Non-breaching | SNS on ALARM only |
 | `5xxErrorRate` | `>= 5%` | Two five-minute periods | Non-breaching | SNS on ALARM and OK |
 
 For an alarm:
 
 1. Check the CloudWatch alarm history and the CloudFront distribution metrics for the affected period.
-2. For 4xx increases, investigate invalid paths, missing assets, client behavior, WAF actions, and recently deployed links.
+2. For 4xx increases, first confirm whether the 15-minute period reached 10 requests. Low-volume 4xx errors remain visible in CloudWatch but intentionally do not notify. For qualifying periods, investigate invalid paths, missing assets, client behavior, WAF actions, and recently deployed links.
 3. For 5xx increases, investigate CloudFront distribution status, origin access policy/OAC, S3 object availability, and recent deployments.
 4. Review SNS delivery status and notify the responsible operator through the approved incident channel.
 5. Record the cause, mitigation, and verification result.

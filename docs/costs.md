@@ -12,6 +12,7 @@ Potential cost areas still require review:
 - S3 storage, requests, retrieval, and remote-state object-version retention.
 - S3 Server Access Logging delivery plus analytics-object and daily-report storage; raw and derived analytics reports expire after 30 days.
 - Lambda invocation and duration for the analyzer and daily reporter, EventBridge Scheduler invocations, CloudWatch metrics/alarms/logs, and SNS notification delivery.
+- The 4xx metric-math alarm evaluates two CloudFront metrics plus an expression. This can add CloudWatch metric-alarm charges compared with a single-metric alarm; review actual billing after the change.
 - Domain registration and renewal.
 
 The stack does **not** use EC2, RDS, NAT Gateway, or a load balancer for the portfolio delivery path.

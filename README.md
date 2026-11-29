@@ -14,7 +14,7 @@ This repository contains the source code and delivery configuration for a static
 - HTTPS delivery with ACM, Route 53, HTTP/2, HTTP/3, IPv6, AWS WAF, and CloudFront security response headers.
 - GitHub Actions CI/CD with SHA-pinned actions, artifacts, GitHub OIDC, AWS STS, least-privilege IAM, and CloudFront invalidation.
 - 43 Terraform-managed AWS resources with encrypted, versioned S3 remote state and native S3 state locking; the latest production plan reports no changes.
-- CloudWatch CloudFront error-rate alarms plus deployed, privacy-preserving S3 origin analytics with two Lambda functions, EventBridge Scheduler, and a dedicated SNS topic.
+- CloudWatch CloudFront error-rate alarms, including a low-noise 4xx metric-math alarm that requires at least 10 requests in 15 minutes, plus privacy-preserving S3 origin analytics.
 - Strict TypeScript React frontend with accessibility, SEO, automated tests, and zero known npm vulnerabilities at the last QA run.
 
 ## Technology stack
@@ -152,6 +152,7 @@ Chromium desktop, tablet, and mobile were verified. Firefox verification was inc
 - [Cost notes](docs/costs.md)
 - [Serverless observability and analytics](docs/observability.md)
 - [v2.1.0 draft release notes](docs/releases/v2.1.0.md)
+- [v2.1.1 draft release notes](docs/releases/v2.1.1.md)
 - [Infrastructure directory notes](infrastructure/README.md)
 - [Workflow directory notes](.github/workflows/README.md)
 - [Scripts directory notes](scripts/README.md)
