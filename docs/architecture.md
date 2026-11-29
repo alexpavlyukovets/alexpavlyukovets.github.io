@@ -34,12 +34,28 @@ flowchart TD
 
 The deployment role trust policy is restricted to the repository's `main` branch. Feature branches and pull requests execute CI but do not receive deployment credentials.
 
+## Origin analytics flow
+
+```mermaid
+flowchart LR
+    Origin[Private S3 origin] -->|Server access logs| Logs[Private logs bucket\ns3-access/]
+    Logs -->|ObjectCreated prefix filter| Analyzer[portfolio-log-analyzer\nPython 3.13]
+    Analyzer -->|sanitised aggregates| ObjectReports[analytics/objects/]
+    Scheduler[EventBridge Scheduler\n08:00 Europe/Berlin] --> Daily[portfolio-daily-report\nPython 3.13]
+    ObjectReports --> Daily
+    Daily --> DailyReports[analytics/daily/]
+    Daily --> Topic[SNS analytics topic]
+    Topic --> Owner[Confirmed owner subscription]
+```
+
+The analytics pipeline is deployed and tested. S3 notifications invoke the analyzer only for `s3-access/` objects, preventing report recursion. The Scheduler provides its original scheduled time to the daily Lambda so retries preserve the same Berlin reporting period. Both functions use the shared unreserved Lambda concurrency pool because the account's regional concurrency quota is 10; an attempted daily reserved-concurrency allocation was rejected by AWS.
+
 ## Security and operations
 
 - GitHub Actions uses GitHub OIDC and AWS STS to assume a least-privilege IAM role instead of storing long-lived AWS access keys.
 - S3 Block Public Access is enabled; CloudFront is the public delivery path.
 - CloudWatch alarms monitor CloudFront 4xx and 5xx error rates, with SNS email notifications.
-- Terraform manages 20 AWS resources, including encrypted and versioned S3 remote state with native S3 state locking.
+- Terraform manages 43 AWS resources, including encrypted and versioned S3 remote state with native S3 state locking. The most recent production plan reported no changes.
 - AWS WAF is associated with the CloudFront distribution; CloudFront uses managed security response headers.
 - GitHub Actions are SHA-pinned and Dependabot maintains npm and Actions updates.
 - Secrets, tokens, private keys, and production credentials must not be stored in this repository.
@@ -54,6 +70,7 @@ The deployment role trust policy is restricted to the repository's `main` branch
 | Edge protection | AWS WAF web ACL with Amazon IP reputation, common rule set, and known bad inputs managed groups. |
 | Deployment identity | GitHub OIDC provider, AWS STS `AssumeRoleWithWebIdentity`, and a least-privilege IAM role. |
 | Observability | CloudWatch 4xx and 5xx error-rate alarms with SNS ALARM and OK notifications. |
+| Origin analytics | S3 Server Access Logging, two Python 3.13 Lambda functions, EventBridge Scheduler, bounded report storage, and a dedicated SNS report topic. |
 | Cost plan | CloudFront Free Flat-Rate Plan subscription associated with the distribution, WAF ACL, and hosted zone. |
 
 ## Responsibility boundaries
@@ -61,7 +78,7 @@ The deployment role trust policy is restricted to the repository's `main` branch
 | Area | Responsibility |
 | --- | --- |
 | Frontend | React source, static build, accessibility, SEO metadata, and client-side section navigation. |
-| Infrastructure | S3, CloudFront, OAC, Route 53, ACM, IAM/OIDC, monitoring, and infrastructure-as-code state. |
+| Infrastructure | S3, CloudFront, OAC, Route 53, ACM, IAM/OIDC, monitoring, serverless origin analytics, and infrastructure-as-code state. |
 | CI/CD | Quality checks, production build, OIDC authentication, static asset upload, and cache invalidation policy. |
 
 ## Static hosting considerations

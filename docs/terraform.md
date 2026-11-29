@@ -13,7 +13,7 @@ The Terraform configuration in [`infrastructure/terraform`](../infrastructure/te
 
 ## Managed resources
 
-The configuration contains **20 `resource` blocks**, verified from the `.tf` files.
+The configuration contains **43 Terraform-managed resources**. The latest production plan reported no changes.
 
 | Resource group | Count | Purpose |
 | --- | ---: | --- |
@@ -26,8 +26,16 @@ The configuration contains **20 `resource` blocks**, verified from the `.tf` fil
 | S3 access policy | 1 | Distribution-scoped CloudFront read policy. |
 | Monitoring | 3 | SNS topic plus CloudWatch 4xx and 5xx alarms. |
 | CloudFront plan | 1 | Free Flat-Rate Plan subscription. |
+| S3 access logging | 7 | Private logs bucket, access-log delivery policy, 30-day lifecycle rules, and origin access logging. |
+| Serverless analytics compute | 6 | Two Python 3.13 Lambda functions, two async retry configurations, and two 14-day CloudWatch log groups. |
+| Serverless analytics integration | 3 | S3 invocation permission, prefix-filtered S3 notification, and EventBridge Scheduler. |
+| Serverless analytics IAM and notification | 7 | Three scoped IAM roles, three inline policies, and the dedicated analytics SNS topic. |
+
+The two Lambda functions each use 128 MB memory and a 30-second timeout. The account has a regional Lambda concurrency quota of 10. Reserved concurrency was intentionally removed from the daily reporter after AWS rejected the allocation, so both functions consume only the shared unreserved concurrency pool.
 
 Existing production resources were imported into Terraform state when the configuration was adopted. There are no ongoing `import` blocks: normal changes must be reviewed through the usual plan/apply flow.
+
+The analytics deployment and backfill are complete: 51 existing S3 access-log objects produced 51 individual aggregate reports. Automatic S3 ObjectCreated processing, a manual daily report, daily JSON persistence, SNS notification marker persistence, and delivery to the confirmed subscription were verified in production.
 
 ## Remote state
 

@@ -13,8 +13,8 @@ This repository contains the source code and delivery configuration for a static
 - Private Amazon S3 origin, delivered only through CloudFront Origin Access Control (OAC).
 - HTTPS delivery with ACM, Route 53, HTTP/2, HTTP/3, IPv6, AWS WAF, and CloudFront security response headers.
 - GitHub Actions CI/CD with SHA-pinned actions, artifacts, GitHub OIDC, AWS STS, least-privilege IAM, and CloudFront invalidation.
-- 20 Terraform-managed AWS resources with encrypted, versioned S3 remote state and native S3 state locking.
-- CloudWatch CloudFront error-rate alarms with SNS notifications.
+- 43 Terraform-managed AWS resources with encrypted, versioned S3 remote state and native S3 state locking; the latest production plan reports no changes.
+- CloudWatch CloudFront error-rate alarms plus deployed, privacy-preserving S3 origin analytics with two Lambda functions, EventBridge Scheduler, and a dedicated SNS topic.
 - Strict TypeScript React frontend with accessibility, SEO, automated tests, and zero known npm vulnerabilities at the last QA run.
 
 ## Technology stack
@@ -24,7 +24,7 @@ This repository contains the source code and delivery configuration for a static
 - CSS with responsive and reduced-motion support
 - ESLint and Prettier
 - Vitest and React Testing Library
-- Amazon S3, CloudFront, Route 53, ACM, AWS WAF, IAM, CloudWatch, and SNS
+- Amazon S3, CloudFront, Route 53, ACM, AWS WAF, IAM, CloudWatch, SNS, Lambda, and EventBridge Scheduler
 - Terraform, GitHub Actions, GitHub OIDC, AWS STS, and Dependabot
 
 ## Architecture
@@ -42,6 +42,12 @@ flowchart LR
     TF[Terraform] --> AWS[AWS production resources]
     CF --> CW[CloudWatch alarms]
     CW --> SNS[SNS email notifications]
+    S3 -->|Access logs| Logs[Private analytics logs bucket]
+    Logs --> Analyzer[Lambda log analyzer]
+    Analyzer --> Reports[Aggregated JSON reports]
+    Scheduler[EventBridge Scheduler] --> Daily[Lambda daily report]
+    Reports --> Daily
+    Daily --> AnalyticsSNS[Analytics SNS topic]
 ```
 
 See [Architecture](docs/architecture.md) for request and deployment flows.
@@ -56,7 +62,9 @@ See [Architecture](docs/architecture.md) for request and deployment flows.
 ├── scripts/            # Reserved for project automation
 └── docs/
     ├── architecture.md      # Production AWS architecture
-    └── frontend-security.md # Frontend CSP and browser-security notes
+    ├── frontend-security.md # Frontend CSP and browser-security notes
+    ├── observability.md     # S3 origin analytics operations
+    └── releases/            # Draft release notes
 ```
 
 ## Local development
@@ -88,7 +96,7 @@ The production-ready static output is created in `frontend/dist/`. It has no bac
 
 ## Production AWS architecture
 
-The delivery path is: Developer → GitHub Repository → GitHub Actions → private Amazon S3 origin → Amazon CloudFront → End User. Terraform manages 20 resources for S3, CloudFront, Origin Access Control, Route 53, ACM, AWS WAF, IAM/OIDC, CloudWatch alarms, and SNS notifications. See [the architecture documentation](docs/architecture.md) for boundaries and implementation notes.
+The delivery path is: Developer → GitHub Repository → GitHub Actions → private Amazon S3 origin → Amazon CloudFront → End User. Terraform manages 43 resources for delivery, security, alerts, S3 access logging, and serverless origin analytics. The production plan is currently converged with no changes. See [the architecture documentation](docs/architecture.md) and [observability documentation](docs/observability.md) for boundaries and operational details.
 
 ## CI/CD workflow
 
@@ -108,6 +116,8 @@ The workflow authenticates to AWS through GitHub OIDC, uploads `frontend/dist/` 
 ## Current project status
 
 The portfolio is deployed as a static application. A verified LinkedIn profile and a downloadable CV have not been added because their URLs/files are not present in the repository.
+
+Serverless S3 origin analytics is deployed and operational: both Python 3.13 Lambda functions are active, 51 existing access-log files were backfilled into 51 aggregate reports, automatic S3 event processing was verified, and a manual daily report produced both its JSON summary and a confirmed SNS email. The first scheduled 08:00 Europe/Berlin invocation is still awaiting independent verification.
 
 ## Verified frontend QA
 
@@ -140,6 +150,8 @@ Chromium desktop, tablet, and mobile were verified. Firefox verification was inc
 - [Frontend security and CSP recommendation](docs/frontend-security.md)
 - [Operational runbook](docs/runbook.md)
 - [Cost notes](docs/costs.md)
+- [Serverless observability and analytics](docs/observability.md)
+- [v2.1.0 draft release notes](docs/releases/v2.1.0.md)
 - [Infrastructure directory notes](infrastructure/README.md)
 - [Workflow directory notes](.github/workflows/README.md)
 - [Scripts directory notes](scripts/README.md)

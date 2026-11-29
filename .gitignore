@@ -14,3 +14,9 @@ coverage/
 .idea/
 .vscode/
 *.log
+
+# Python Lambda build and test artefacts
+__pycache__/
+*.py[cod]
+infrastructure/terraform/.build/
+infrastructure/terraform/.terraform/
