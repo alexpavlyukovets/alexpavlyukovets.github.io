@@ -7,7 +7,7 @@ export function Hero() {
       <p className="code-label">&lt;hello /&gt;</p>
       <h1 id="hero-title">Alex<br /><em>Pavlyukovets.</em></h1>
       <p className="hero-role">Cloud &amp; DevOps Engineer</p>
-      <p className="hero-summary">I build dependable paths from application code to cloud delivery — with a focus on automation, Linux, networking, security, and the foundations that make systems easier to run.</p>
+      <p className="hero-summary">I build dependable paths from application code to cloud delivery — with hands-on work in AWS infrastructure, automation, security, monitoring, Linux, and networking.</p>
       <div className="hero-actions">
         <a className="button button-primary" href="#projects">View selected projects</a>
         <a className="text-link" href="https://github.com/alexpavlyukovets" target="_blank" rel="noreferrer"><Icon name="github" /> Explore GitHub</a>

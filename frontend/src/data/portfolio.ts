@@ -12,7 +12,7 @@ export const skillCategories: SkillCategory[] = [
   {
     title: 'Cloud computing',
     summary: 'Hands-on focus',
-    skills: ['AWS', 'EC2', 'S3', 'VPC', 'IAM', 'Route 53', 'CloudFront', 'RDS', 'Lambda', 'CloudFormation', 'CloudWatch'],
+    skills: ['AWS', 'EC2', 'S3', 'VPC', 'IAM', 'Route 53', 'CloudFront', 'Lambda', 'CloudFormation', 'EventBridge Scheduler', 'Amazon SNS', 'AWS WAF', 'CloudWatch Monitoring'],
   },
   {
     title: 'Operating systems & networking',
@@ -22,12 +22,12 @@ export const skillCategories: SkillCategory[] = [
   {
     title: 'DevOps & automation',
     summary: 'Hands-on focus',
-    skills: ['Git', 'GitHub', 'Docker', 'GitHub Actions', 'Infrastructure as Code'],
+    skills: ['Git', 'GitHub', 'Docker', 'Terraform', 'Infrastructure as Code', 'Remote State Management', 'GitHub Actions', 'OIDC', 'Least-Privilege IAM', 'Serverless Architecture', 'Event-Driven Architecture'],
   },
   {
     title: 'Programming & web development',
     summary: 'Applied development background',
-    skills: ['Python', 'Flask', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'HTML', 'CSS', 'SCSS'],
+    skills: ['Python', 'Python Automation', 'Unit Testing', 'Flask', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'HTML', 'CSS', 'SCSS'],
   },
   {
     title: 'Databases',
@@ -36,9 +36,19 @@ export const skillCategories: SkillCategory[] = [
   },
 ];
 
-export const learningNow = ['AWS architecture patterns', 'Infrastructure as Code workflows', 'Secure CI/CD with OIDC'];
+export const learningNow = ['AWS architecture patterns', 'Terraform module design', 'Operational monitoring practices'];
 
 export const projects: Project[] = [
+  {
+    title: 'AWS Cloud & DevOps Portfolio',
+    description: 'A live React and TypeScript portfolio delivered through a private S3 origin, CloudFront, Terraform, GitHub Actions OIDC delivery, layered security controls, monitoring, and serverless S3 origin analytics.',
+    problem: 'Demonstrates an implemented static delivery platform with Infrastructure as Code, least-privilege automation, observability, and event-driven reporting.',
+    technologies: ['AWS', 'Terraform', 'Python', 'Lambda', 'S3', 'CloudFront', 'EventBridge', 'SNS', 'CloudWatch', 'WAF', 'GitHub Actions', 'OIDC', 'React', 'TypeScript'],
+    repository: 'https://github.com/alexpavlyukovets/alexpavlyukovets.github.io',
+    releaseHistory: 'https://github.com/alexpavlyukovets/alexpavlyukovets.github.io/releases',
+    featured: true,
+    status: 'Live / Production',
+  },
   {
     title: 'MySQL Solutions',
     description: 'A collection of practical MySQL exercises and solutions for strengthening relational database fundamentals.',
@@ -63,14 +73,6 @@ export const projects: Project[] = [
     repository: 'https://github.com/alexpavlyukovets/Flask-Jinja',
     status: 'Public repository',
   },
-  {
-    title: 'Cloud & DevOps Portfolio',
-    description: 'This static portfolio is being rebuilt as a production-ready React and TypeScript frontend.',
-    problem: 'Demonstrates a delivery-ready frontend designed for a future AWS static-hosting pipeline.',
-    technologies: ['React', 'TypeScript', 'Vite', 'AWS'],
-    repository: 'https://github.com/alexpavlyukovets/alexpavlyukovets.github.io',
-    status: 'In progress',
-  },
 ];
 
 export const professionalDevelopment: DevelopmentItem[] = [
@@ -80,6 +82,10 @@ export const professionalDevelopment: DevelopmentItem[] = [
   },
   {
     title: 'Cloud & DevOps direction',
-    detail: 'Current professional development is focused on cloud services, Linux administration, networking, automation, and secure delivery practices.',
+    detail: 'Applied project work includes Terraform-managed AWS delivery, private S3 and CloudFront hosting, GitHub Actions with OIDC, WAF protection, CloudWatch monitoring, and event-driven S3 analytics.',
+  },
+  {
+    title: 'Observability and automation project work',
+    detail: 'Implemented Python Lambda log analysis, EventBridge-scheduled reporting, Amazon SNS notifications, and local unit tests for the portfolio’s S3 origin analytics workflow.',
   },
 ];
